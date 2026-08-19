@@ -4,13 +4,21 @@ import {
   getUsers,
   getUser,
   updateUser,
-  deleteUser,loginUser
+  deleteUser,
+  loginUser,
 } from "../controllers/userController.js";
+import { authmiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 router.post("/", createUser);
 router.get("/", getUsers);
+router.get("/profile", authmiddleware, (req, res) => {
+  res.json({
+    message: "You are authenticated",
+    userId: req.user,
+  });
+});
 router.get("/:id", getUser);
 router.put("/:id", updateUser);
 router.delete("/:id", deleteUser);
