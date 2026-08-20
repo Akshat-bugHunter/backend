@@ -29,7 +29,14 @@ export const createUser = async (req, res) => {
       password: hashedPassword,
     });
 
-    res.status(201).json(user);
+    res.status(201).json({
+      message: "User created successfully",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    });
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -48,7 +55,7 @@ export const getUsers = async (req, res) => {
   }
 };
 
-export const getUser = async (req, res,next) => {
+export const getUser = async (req, res, next) => {
   try {
     const id = req.params.id;
     const user = await User.findById(id);
@@ -62,7 +69,7 @@ export const getUser = async (req, res,next) => {
     // res.status(500).json({
     //   message: error.message,
     // });
-    next(error)
+    next(error);
   }
 };
 
@@ -81,9 +88,17 @@ export const updateUser = async (req, res) => {
         message: "You are not allowed to update this user",
       });
     }
-    const data = req.body;
-    const updatedUser = await User.findByIdAndUpdate(id, data, { new: true });
-    res.status(200).json(updatedUser);
+    // const data = req.body;
+    // const updatedUser = await User.findByIdAndUpdate(id, data, { new: true });
+    // res.status(200).json(updatedUser);
+    const { name, email, password } = req.body;
+    const hashedPassword = await bcrypt.hash(password, 10);
+    if (name) user.name = name;
+    if (email) user.email = email;
+    if (password) user.password = hashedPassword;
+
+    await user.save();
+    res.status(200).json(user);
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -120,7 +135,7 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select("+password");
 
     if (!user) {
       return res.status(400).json({

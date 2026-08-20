@@ -10,14 +10,13 @@ app.use(express.json());
 connectDB();
 app.use("/api/users", router);
 
-
 const PORT = process.env.PORT;
 app.get("/", (req, res) => {
   res.json({
     message: "Backend is working",
   });
 });
-app.use(errorMiddleware)
+app.use(errorMiddleware);
 app.listen(PORT, () => {
   console.log("Server running on port 5000");
 });
