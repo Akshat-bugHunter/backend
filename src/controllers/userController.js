@@ -48,7 +48,7 @@ export const getUsers = async (req, res) => {
   }
 };
 
-export const getUser = async (req, res) => {
+export const getUser = async (req, res,next) => {
   try {
     const id = req.params.id;
     const user = await User.findById(id);
@@ -59,24 +59,31 @@ export const getUser = async (req, res) => {
     }
     res.status(200).json(user);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    // res.status(500).json({
+    //   message: error.message,
+    // });
+    next(error)
   }
 };
 
 export const updateUser = async (req, res) => {
   try {
     const id = req.params.id;
-    const data = req.body;
-    const user = await User.findByIdAndUpdate(id, data, { new: true });
 
+    const user = await User.findById(id);
     if (!user) {
-      return res.status(400).json({
+      return res.status(404).json({
         message: "User not found",
       });
     }
-    res.status(200).json(user);
+    if (user._id.toString() !== req.user.toString()) {
+      return res.status(403).json({
+        message: "You are not allowed to update this user",
+      });
+    }
+    const data = req.body;
+    const updatedUser = await User.findByIdAndUpdate(id, data, { new: true });
+    res.status(200).json(updatedUser);
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -86,12 +93,19 @@ export const updateUser = async (req, res) => {
 
 export const deleteUser = async (req, res) => {
   try {
-    const user = await User.findByIdAndDelete(req.params.id);
+    const user = await User.findById(req.params.id);
+
     if (!user) {
-      return res.status(400).json({
+      return res.status(404).json({
         message: "User not found",
       });
     }
+    if (user._id.toString() !== req.user.toString()) {
+      return res.status(403).json({
+        message: "You are not allowed to delete this user",
+      });
+    }
+    await User.findByIdAndDelete(req.params.id);
     res.status(200).json({
       message: "User deleted successfully",
     });
