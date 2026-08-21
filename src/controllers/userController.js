@@ -27,7 +27,7 @@ export const createUser = async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      role:"user"
+      role: "user",
     });
 
     res.status(201).json({
@@ -47,8 +47,27 @@ export const createUser = async (req, res) => {
 
 export const getUsers = async (req, res) => {
   try {
-    const users = await User.find();
-    res.status(200).json(users);
+    //pagination
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
+
+    const skip = (page - 1) * limit;
+    const users = await User.find()
+      .select("name email")
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
+
+      const totalUsers=await User.countDocuments()
+      const totalPages=Math.ceil(totalUsers/limit)
+
+      res.status(200).json({
+         page,
+            limit,
+            totalUsers,
+            totalPages,
+            users
+      })
   } catch (error) {
     res.status(500).json({
       message: error.message,

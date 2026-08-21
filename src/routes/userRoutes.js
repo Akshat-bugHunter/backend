@@ -13,7 +13,7 @@ import { adminMiddleware } from "../middleware/adminMiddleware.js";
 const router = express.Router();
 
 router.post("/",authmiddleware,adminMiddleware, createUser);
-router.get("/", getUsers);
+router.get("/",authmiddleware,adminMiddleware, getUsers);
 router.get("/profile", authmiddleware, (req, res) => {
   res.json({
     message: "You are authenticated",
@@ -21,7 +21,7 @@ router.get("/profile", authmiddleware, (req, res) => {
   });
 });
 router.get("/:id", getUser);
-router.put("/:id", authmiddleware, updateUser);
-router.delete("/:id", authmiddleware, deleteUser);
+router.put("/:id", authmiddleware,adminMiddleware, updateUser);
+router.delete("/:id", authmiddleware,adminMiddleware, deleteUser);
 router.post("/login", loginUser);
 export default router;
