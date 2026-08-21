@@ -27,6 +27,7 @@ export const createUser = async (req, res) => {
       name,
       email,
       password: hashedPassword,
+      role:"user"
     });
 
     res.status(201).json({
@@ -138,7 +139,7 @@ export const loginUser = async (req, res) => {
     const user = await User.findOne({ email }).select("+password");
 
     if (!user) {
-      return res.status(400).json({
+      return res.status(404).json({
         message: "User not found",
       });
     }
@@ -156,6 +157,7 @@ export const loginUser = async (req, res) => {
     res.status(200).json({
       message: "Login successful",
       token,
+      role: user.role,
     });
   } catch (error) {
     res.status(500).json({

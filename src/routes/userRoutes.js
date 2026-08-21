@@ -8,10 +8,11 @@ import {
   loginUser,
 } from "../controllers/userController.js";
 import { authmiddleware } from "../middleware/authMiddleware.js";
+import { adminMiddleware } from "../middleware/adminMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", createUser);
+router.post("/",authmiddleware,adminMiddleware, createUser);
 router.get("/", getUsers);
 router.get("/profile", authmiddleware, (req, res) => {
   res.json({
