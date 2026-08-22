@@ -52,22 +52,46 @@ export const getUsers = async (req, res) => {
     const limit = Number(req.query.limit) || 10;
 
     const skip = (page - 1) * limit;
-    const users = await User.find()
-      .select("name email")
+
+    const search = req.query.search;
+    const role = req.query.role;
+    const query = {};
+    if (search) {
+      query.$or = [
+        {
+          name: {
+            $regex: search,
+            $options: "i",
+          },
+        },
+        {
+          email: {
+            $regex: search,
+            $options: "i",
+          },
+        },
+      ];
+    }
+    //filter by role
+    if (role) {
+      query.role = role;
+    }
+    const users = await User.find(query)
+      .select("name email role")
       .skip(skip)
       .limit(limit)
       .sort({ createdAt: -1 });
 
-      const totalUsers=await User.countDocuments()
-      const totalPages=Math.ceil(totalUsers/limit)
+    const totalUsers = await User.countDocuments(query);
+    const totalPages = Math.ceil(totalUsers / limit);
 
-      res.status(200).json({
-         page,
-            limit,
-            totalUsers,
-            totalPages,
-            users
-      })
+    res.status(200).json({
+      page,
+      limit,
+      totalUsers,
+      totalPages,
+      users,
+    });
   } catch (error) {
     res.status(500).json({
       message: error.message,
